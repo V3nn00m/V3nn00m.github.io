@@ -193,7 +193,7 @@ html:not(.dark) .skill-badge { color: #b026ff; border-color: #b026ff; background
 <div class="profile-role">Bug Hunter & Reverse Engineer</div>
 <div class="social-grid">
 <a href="https://twitter.com/0X_V3N0M" target="_blank" class="social-btn"><i class="fab fa-twitter"></i> Twitter</a>
-<a href="https://www.linkedin.com/in/ahmed-allah-mohamed-53a60b232" target="_blank" class="social-btn"><i class="fab fa-linkedin"></i> LinkedIn</a>
+<a href="https://www.linkedin.com/in/0xv3n0m" target="_blank" class="social-btn"><i class="fab fa-linkedin"></i> LinkedIn</a>
 <a href="https://github.com/V3nn00m" target="_blank" class="social-btn"><i class="fab fa-github"></i> GitHub</a>
 <a href="mailto:am4781616@gmail.com" class="social-btn"><i class="fas fa-envelope"></i> Email</a>
 </div>

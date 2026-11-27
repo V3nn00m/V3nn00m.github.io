@@ -303,7 +303,7 @@ export const navBarConfig: NavBarConfig = {
 					name: "Linkedin",
 					icon: "fa7-brands:linkedin",
 					external: true,
-					url: "https://www.linkedin.com/in/ahmed-allah-mohamed-53a60b232/",
+					url: "https://www.linkedin.com/in/0xv3n0m",
 				},
 				{
 					name: "GitHub",
@@ -368,7 +368,7 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "Linkedin",
 			icon: "fa7-brands:linkedin",
-			url: "https://www.linkedin.com/in/ahmed-allah-mohamed-53a60b232/",
+			url: "https://www.linkedin.com/in/0xv3n0m",
 		},
 		{
 			name: "GitHub",
@@ -396,7 +396,7 @@ export const profileConfig: ProfileConfig = {
 export const licenseConfig: LicenseConfig = {
 	enable: true,
 	name: "0xV3n0m's Personal Blog License",
-	url: "https://linkedin.com/in/ahmed-allah-mohamed-53a60b232/",
+	url: "https://www.linkedin.com/in/0xv3n0m",
 };
 
 // Permalink 固定链接配置

@@ -35,7 +35,7 @@ An in-depth, chapter-by-chapter walkthrough of [*Reverse Engineering for Beginne
 ## 🔗 Connect
 
 - 🐦 [Twitter / X](https://twitter.com/0X_V3N0M)
-- 💼 [LinkedIn](https://www.linkedin.com/in/ahmed-allah-mohemd-53a60b232/)
+- 💼 [LinkedIn](https://www.linkedin.com/in/0xv3n0m)
 - ✍️ [Medium](https://0xv3n0m.medium.com/)
 - 🐙 [GitHub](https://github.com/V3nn00m)
 - 💬 [Discord](https://discord.com/users/0x_v3n0m)
