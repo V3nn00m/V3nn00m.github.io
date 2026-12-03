@@ -380,4 +380,138 @@ calculate_machine_epsilon:
     sub.s   $f0, $f2, $f12  ; branch delay slot: $f0 = $f2 - $f12 = (start+eps) - start
 ```
 
+<hr>
+
+<h1 style="color:#9a3ba6; font-family: 'Press Start 2P', 'system-ui'"><b>1.32.3 FSCALE instruction replacement</b></h1>
+
+
+<p>
+The author man says that Agner Fog, in his book «Optimizing subroutines in assembly language / An optimization guide for x86 platforms», says that the FPU instruction called FSCALE (which calculates 2^n) may be slow on many processors, and he presents a faster replacement.
+</p>
+<p>
+And this is my translation of his assembly code to C/C++:
+</p>
+
+```c
+#include <stdint.h>  // include fixed-width integer types
+#include <stdio.h>   // include standard I/O header (for printf)
+
+union uint_float     // union: both members share the same 4 bytes
+{
+    uint32_t i;      // the 4 bytes as an unsigned 32-bit integer
+    float f;         // the same 4 bytes as a float
+};
+
+float flt_2n(int N)  // returns 2^N as a float
+{
+    union uint_float tmp;               // declare the union variable
+    tmp.i=(N<<23)+0x3f800000;           // shift N into the exponent field (bit 23) and add the bias (1.0f = 0x3f800000)
+    return tmp.f;                       // read the bits back as a float
+};
+
+struct float_as_struct        // struct that describes the fields of an IEEE 754 float
+{
+    unsigned int fraction : 23;  // 23 bits: fraction (mantissa)
+    unsigned int exponent : 8;   // 8 bits: exponent
+    unsigned int sign     : 1;   // 1 bit: sign
+};
+
+float flt_2n_v2(int N)  // returns 2^N as a float (struct version)
+{
+    struct float_as_struct tmp;   // declare the struct variable
+    tmp.fraction=0;               // fraction = 0 (so the value is exactly a power of 2)
+    tmp.sign=0;                   // sign = 0 (positive)
+    tmp.exponent=N+0x7f;          // exponent = N + bias (0x7f = 127 for float)
+    return *(float*)(&tmp);       // reinterpret the struct's bits as a float and return it
+};
+
+union uint64_double  // union: both members share the same 8 bytes
+{
+    uint64_t i;      // the 8 bytes as an unsigned 64-bit integer
+    double d;        // the same 8 bytes as a double
+};
+
+double dbl_2n(int N)  // returns 2^N as a double
+{
+    union uint64_double tmp;                         // declare the union variable
+    tmp.i=((uint64_t)N<<52)+0x3ff0000000000000UL;    // shift N into the exponent field (bit 52) and add the bias (1.0 = 0x3ff0000000000000)
+    return tmp.d;                                    // read the bits back as a double
+};
+
+struct double_as_struct       // struct that describes the fields of an IEEE 754 double
+{
+    uint64_t fraction : 52;   // 52 bits: fraction (mantissa)
+    int exponent : 11;        // 11 bits: exponent
+    int sign : 1;             // 1 bit: sign
+};
+
+double dbl_2n_v2(int N)  // returns 2^N as a double (struct version)
+{
+    struct double_as_struct tmp;   // declare the struct variable
+    tmp.fraction=0;                // fraction = 0
+    tmp.sign=0;                    // sign = 0 (positive)
+    tmp.exponent=N+0x3ff;          // exponent = N + bias (0x3ff = 1023 for double)
+    return *(double*)(&tmp);       // reinterpret the struct's bits as a double and return it
+};
+
+int main()  // program entry point
+{
+    // 2^11 = 2048
+    printf ("%f\n", flt_2n(11));      // print 2^11 using the float union version
+    printf ("%f\n", flt_2n_v2(11));   // print 2^11 using the float struct version
+    printf ("%lf\n", dbl_2n(11));     // print 2^11 using the double union version
+    printf ("%lf\n", dbl_2n_v2(11));  // print 2^11 using the double struct version
+};
+```
+
+<p>
+The FSCALE instruction may be faster in your environment, but still, this is a good example of the union, and of the fact that the exponent is stored in the 2^n format, so the input value n is shifted into the exponent in the number encoded in IEEE 754 format. Then the exponent is corrected by adding <code style="color:chartreuse;">0x3f800000</code> or <code style="color:chartreuse;">0x3ff0000000000000</code>.
+</p>
+<p>
+The same thing can be done without shifting by using a struct, but essentially (internally), the shift operations still happen.
+</p>
+
+<hr>
+
+<h1 style="color:#9a3ba6; font-family: 'Press Start 2P', 'system-ui'"><b>1.32.4 Fast square root calculation</b></h1>
+<hr>
+
+<p>
+There is another very famous algorithm in which a float is interpreted as an integer, and it is the fast calculation of the square root.
+</p>
+
+```c
+/* Assumes the float is in IEEE 754 single-double precision format
+ * and that the int is 32 bits wide. */
+float sqrt_approx(float z)  // approximate square root of z
+{
+    int val_int = *(int*)&z; /* Same bits, but as an int */
+
+    /*
+     * To justify the code that follows, I prove that
+     *
+     * ((((val_int / 2^m) - b) / 2) + b) * 2^m
+     *        = ((val_int - 2^m) / 2) + ((b + 1) / 2) * 2^m)
+     *
+     * where
+     *
+     * b = the exponent bias
+     * m = the number of mantissa bits
+     *
+     * .
+     */
+    val_int -= 1 << 23;  /* Subtract 2^m. */
+    val_int >>= 1;       /* Divide by 2. */
+    val_int += 1 << 29;  /* Add ((b + 1) / 2) * 2^m. */
+    return *(float*)&val_int; /* Interpret it again as a float */
+}
+```
+
+<p>
+And as an exercise, you can try to compile this function and try to understand how it works.
+</p>
+<p>
+There is also another famous algorithm for fast calculation of √(1/x). The algorithm became famous, as they claim, because it was used in Quake III Arena. And the description of the algorithm is on Wikipedia: <a href="http://en.wikipedia.org/wiki/Fast_inverse_square_root">http://en.wikipedia.org/wiki/Fast_inverse_square_root</a>
+</p>
+
 </div>
